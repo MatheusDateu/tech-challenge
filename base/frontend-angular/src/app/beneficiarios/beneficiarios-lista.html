@@ -1,0 +1,89 @@
+@if (exibindoFormulario()) {
+  <app-beneficiario-formulario 
+    [planos]="planos()" 
+    [beneficiarioEdicao]="beneficiarioEmEdicao()"
+    (salvo)="fecharFormulario(true)"
+    (cancelado)="fecharFormulario()">
+  </app-beneficiario-formulario>
+}
+
+<section class="cartao">
+  <header class="cabecalho">
+    <h2>Lista de Beneficiários</h2>
+    <button type="button" class="btn-primario" (click)="abrirNovo()">Novo Beneficiário</button>
+  </header>
+
+  <div class="filtros">
+    <div class="campo">
+      <label for="filtroStatus">Situação</label>
+      <select id="filtroStatus" [(ngModel)]="filtroStatus" (change)="aplicarFiltros()">
+        <option value="">Todos</option>
+        <option value="ATIVO">Ativo</option>
+        <option value="INATIVO">Inativo</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="filtroPlano">Plano</label>
+      <select id="filtroPlano" [(ngModel)]="filtroPlano" (change)="aplicarFiltros()">
+        <option value="">Todos</option>
+        @for (plano of planos(); track plano.id) {
+          <option [value]="plano.id">{{ plano.nome }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (erro()) {
+    <p class="aviso erro">{{ erro() }}</p>
+  }
+
+  @if (carregando()) {
+    <p class="aviso">Carregando beneficiários...</p>
+  } @else if (beneficiarios().length === 0) {
+    <p class="aviso">Nenhum beneficiário encontrado com os filtros atuais.</p>
+  } @else {
+    <div class="tabela-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>CPF</th>
+            <th>Nascimento</th>
+            <th>Situação</th>
+            <th>Plano</th>
+            <th class="acoes">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (b of beneficiarios(); track b.id) {
+            <tr [class.inativo]="b.status === 'INATIVO'">
+              <td>{{ b.nome_completo }}</td>
+              <td>{{ b.cpf }}</td>
+              <td>{{ b.data_nascimento }}</td>
+              <td>
+                <span class="badge" [class.ativo]="b.status === 'ATIVO'">
+                  {{ b.status }}
+                </span>
+              </td>
+              <td>{{ planosMap().get(b.plano_id) || 'Desconhecido' }}</td>
+              <td class="acoes">
+                <button type="button" class="btn-icone" (click)="abrirEdicao(b)">Editar</button>
+                <button type="button" class="btn-icone perigo" (click)="excluir(b.id)">Excluir</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="paginacao">
+      <p class="total">Total: {{ total() }}</p>
+      <div class="controles">
+        <button type="button" [disabled]="pagina() === 1" (click)="mudarPagina(-1)">Anterior</button>
+        <span class="pagina-atual">Página {{ pagina() }}</span>
+        <button type="button" [disabled]="!temMaisPaginas()" (click)="mudarPagina(1)">Próxima</button>
+      </div>
+    </footer>
+  }
+</section>

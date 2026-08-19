@@ -1,0 +1,78 @@
+<section class="cartao form-container">
+  <header class="cabecalho">
+    <h2>{{ beneficiarioEdicao ? 'Editar' : 'Novo' }} Beneficiário</h2>
+  </header>
+
+  @if (erro()) {
+    <p class="aviso erro">{{ erro() }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="salvar()">
+    <div class="linha-form">
+      <div class="campo flex-2">
+        <label for="nome_completo">Nome Completo *</label>
+        <input id="nome_completo" type="text" formControlName="nome_completo" placeholder="Ex: João da Silva">
+        @if (form.controls.nome_completo.touched && form.controls.nome_completo.errors?.['required']) {
+          <span class="erro-validacao">O nome é obrigatório.</span>
+        }
+        @if (form.controls.nome_completo.touched && form.controls.nome_completo.errors?.['minlength']) {
+          <span class="erro-validacao">Mínimo de 3 caracteres.</span>
+        }
+      </div>
+
+      <div class="campo flex-1">
+        <label for="cpf">CPF * (Apenas números)</label>
+        <input id="cpf" type="text" formControlName="cpf" placeholder="00000000000" maxlength="11">
+        @if (form.controls.cpf.touched && form.controls.cpf.errors?.['required']) {
+          <span class="erro-validacao">O CPF é obrigatório.</span>
+        }
+        @if (form.controls.cpf.touched && form.controls.cpf.errors?.['cpfInvalido']) {
+          <span class="erro-validacao">CPF inválido.</span>
+        }
+      </div>
+    </div>
+
+    <div class="linha-form">
+      <div class="campo flex-1">
+        <label for="data_nascimento">Data de Nascimento *</label>
+        <input id="data_nascimento" type="date" formControlName="data_nascimento">
+        @if (form.controls.data_nascimento.touched && form.controls.data_nascimento.errors?.['required']) {
+          <span class="erro-validacao">A data é obrigatória.</span>
+        }
+        @if (form.controls.data_nascimento.touched && form.controls.data_nascimento.errors?.['dataFutura']) {
+          <span class="erro-validacao">A data deve estar no passado.</span>
+        }
+      </div>
+
+      <div class="campo flex-1">
+        <label for="plano_id">Plano *</label>
+        <select id="plano_id" formControlName="plano_id">
+          <option value="" disabled>Selecione um plano</option>
+          @for (plano of planos; track plano.id) {
+            <option [value]="plano.id">{{ plano.nome }}</option>
+          }
+        </select>
+        @if (form.controls.plano_id.touched && form.controls.plano_id.errors?.['required']) {
+          <span class="erro-validacao">O plano é obrigatório.</span>
+        }
+      </div>
+
+      @if (beneficiarioEdicao) {
+        <div class="campo flex-1">
+          <label for="status">Situação</label>
+          <select id="status" formControlName="status">
+            <option value="ATIVO">Ativo</option>
+            <option value="INATIVO">Inativo</option>
+          </select>
+        </div>
+      }
+    </div>
+
+    <footer class="form-acoes">
+      <button type="button" (click)="cancelado.emit()" [disabled]="enviando()">Cancelar</button>
+      <button type="submit" class="btn-primario" [disabled]="enviando()">
+        {{ enviando() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </footer>
+  </form>
+</section>

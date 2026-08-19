@@ -1,0 +1,12 @@
+{
+  "identificador": "matheus-delmondes",
+  "nome": "Codigo base empacotado",
+  "email": "mdelmondes5@outlook.com",
+  "imagem_api": "matheus-delmondes/desafio-4tech-api:base",
+  "imagem_web": "matheus-delmondes/desafio-4tech-web:base",
+  "stack": [
+    "dotnet-10",
+    "postgres-17",
+    "angular-20"
+  ]
+}

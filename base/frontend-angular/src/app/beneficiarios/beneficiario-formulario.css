@@ -1,0 +1,46 @@
+.form-container {
+  margin-bottom: 1.5rem;
+  border-color: #111827;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.linha-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.flex-1 { flex: 1; }
+.flex-2 { flex: 2; }
+
+input, select {
+  border: 1px solid #c3c8d0;
+  background: #fff;
+  border-radius: 6px;
+  padding: 0.5rem;
+  font: inherit;
+  width: 100%;
+  margin-top: 0.2rem;
+}
+
+input:disabled, select:disabled {
+  background: #f3f4f6;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.erro-validacao {
+  color: #b42318;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+.form-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #eceef1;
+}
