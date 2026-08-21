@@ -48,6 +48,8 @@ public class BeneficiarioServico(AppDbContext db)
 
     public async Task<Beneficiario> CriarAsync(BeneficiarioCriacaoDados dados, CancellationToken cancellationToken)
     {
+        await GarantirPlanoValidoAsync(dados.PlanoId, cancellationToken);
+
         var beneficiario = new Beneficiario(
             dados.NomeCompleto,
             dados.Cpf,
@@ -63,6 +65,11 @@ public class BeneficiarioServico(AppDbContext db)
     public async Task<Beneficiario> AtualizarAsync(Guid id, BeneficiarioAtualizacaoDados dados, CancellationToken cancellationToken)
     {
         var beneficiario = await ObterAsync(id, cancellationToken);
+
+        if (beneficiario.PlanoId != dados.PlanoId)
+        {
+            await GarantirPlanoValidoAsync(dados.PlanoId, cancellationToken);
+        }
 
         beneficiario.AtualizarDados(
             dados.NomeCompleto,
@@ -81,6 +88,17 @@ public class BeneficiarioServico(AppDbContext db)
 
         beneficiario.Excluir();
         await SalvarAsync(cancellationToken);
+    }
+
+    private async Task GarantirPlanoValidoAsync(Guid planoId, CancellationToken cancellationToken)
+    {
+        // O Query Filter do DbContext cuida de ocultar os planos excluídos logicamente automaticamente
+        var planoExiste = await db.Planos.AnyAsync(p => p.Id == planoId, cancellationToken);
+
+        if (!planoExiste)
+        {
+            throw new NaoProcessavelException("O plano informado não existe");
+        }
     }
 
     private async Task SalvarAsync(CancellationToken cancellationToken)

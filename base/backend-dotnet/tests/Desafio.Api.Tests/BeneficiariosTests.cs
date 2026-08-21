@@ -241,4 +241,80 @@ public class BeneficiariosTests(ApiFixture fixture) : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
     }
+
+    // ------------------------------------------------------------------ casos de borda (validação e paginação)
+
+    [Fact]
+    public async Task Criar_com_cpf_de_digitos_repetidos_deve_devolver_400()
+    {
+        // A especificação diz que CPFs como 11111111111 são inválidos, mesmo que a conta do dígito feche.
+        var resposta = await Client.PostAsync(
+            "/beneficiarios",
+            Http.Json(CorpoDeCriacao("11111111111")));
+
+        Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+
+        var corpo = await resposta.CorpoAsync();
+        var campos = corpo.GetProperty("detalhes")
+            .EnumerateArray()
+            .Select(detalhe => detalhe.GetProperty("campo").GetString())
+            .ToList();
+
+        Assert.Contains("cpf", campos);
+    }
+
+    [Fact]
+    public async Task Criar_com_data_de_nascimento_no_futuro_deve_devolver_400()
+    {
+        // A data de nascimento precisa ser passada.
+        var dataFutura = DateTime.UtcNow.AddDays(1).ToString("yyyy-MM-dd");
+
+        var resposta = await Client.PostAsync("/beneficiarios", Http.Json(new
+        {
+            NomeCompleto = "Maria Aparecida da Silva",
+            Cpf = "52998224725",
+            DataNascimento = dataFutura,
+            PlanoId = Planos.Bronze
+        }));
+
+        Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+
+        var corpo = await resposta.CorpoAsync();
+        var campos = corpo.GetProperty("detalhes")
+            .EnumerateArray()
+            .Select(detalhe => detalhe.GetProperty("campo").GetString())
+            .ToList();
+
+        Assert.Contains("data_nascimento", campos);
+    }
+
+    [Fact]
+    public async Task Listar_com_parametros_de_paginacao_invalidos_deve_devolver_400()
+    {
+        // Tamanho > 100 ou pagina < 1 devem resultar em 400.
+        var resposta = await Client.GetAsync("/beneficiarios?pagina=0&tamanho=101");
+
+        Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+    }
+
+    [Fact]
+    public async Task Criar_vinculando_a_plano_excluido_deve_devolver_422()
+    {
+        // Criar um plano temporário e excluí-lo logicamente
+        var criacaoPlano = await Client.PostAsync("/planos", Http.Json(new
+        {
+            Nome = "Plano Para Excluir",
+            CodigoRegistroAns = "999999"
+        }));
+
+        var planoId = (await criacaoPlano.CorpoAsync()).GetProperty("id").GetGuid();
+        await Client.DeleteAsync($"/planos/{planoId}");
+
+        // Tentar criar um beneficiário vinculando a esse plano excluído
+        var resposta = await Client.PostAsync(
+            "/beneficiarios",
+            Http.Json(CorpoDeCriacao("52998224725", planoId)));
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, resposta.StatusCode);
+    }
 }
