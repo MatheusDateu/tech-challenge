@@ -1,9 +1,9 @@
 {
   "identificador": "matheus-delmondes",
-  "nome": "Codigo base empacotado",
+  "nome": "Matheus Delmondes",
   "email": "mdelmondes5@outlook.com",
-  "imagem_api": "matheus-delmondes/desafio-4tech-api:base",
-  "imagem_web": "matheus-delmondes/desafio-4tech-web:base",
+  "imagem_api": "matheus-delmondes/desafio-4tech-api:1.0.0",
+  "imagem_web": "matheus-delmondes/desafio-4tech-web:1.0.0",
   "stack": [
     "dotnet-10",
     "postgres-17",
