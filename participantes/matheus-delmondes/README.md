@@ -54,7 +54,7 @@ No Frontend, decidi utilizar a abordagem de **Signals** (Angular 16+) combinada 
 
 Nenhum requisito primário, caso de borda da spec ou teste funcional ficou de fora.
 
-Entretanto, eu gostaria de ter trocado os testes por xUnit porque são mais legíveis e menos verbosos que o MSTest, e também poderia ter implementado *end-to-end tests* com Cypress para o frontend, mas o tempo não permitiu porque só hoje de tarde `(20/08/2026)` que consegui montar todo o meu setup (computador) novo, então tive pouco tempo para concluir o desafio. 
+Entretanto, eu gostaria de ter implementado *end-to-end tests* com Cypress para o frontend, mas o tempo não permitiu porque só hoje de tarde `(20/08/2026)` que consegui montar todo o meu setup (computador) novo, então tive pouco tempo para concluir o desafio. 
 
 Ademais, para melhorar a navergação do arquivo de testes, eu trocaria os comentários 
 
